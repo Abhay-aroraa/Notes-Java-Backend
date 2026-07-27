@@ -3,11 +3,9 @@ package com.notesapp.notes.controller;
 import com.notesapp.notes.service.AIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @RestController
@@ -22,26 +20,31 @@ public class AiController {
         this.aiService = aiService;
     }
 
-
     @PostMapping
     public ResponseEntity<Map<String, String>> getAIResponse(
             @RequestBody Map<String, String> request,
             @RequestHeader(value = "Origin", required = false) String origin
     ) {
-        String prompt = request.get("prompt");
-        if (prompt == null || prompt.trim().isEmpty()) {
-            logger.warn("Received AI request with empty prompt");
+
+        String type = request.get("type");
+        String text = request.get("text");
+
+        if (type == null || type.isBlank()) {
             return ResponseEntity.badRequest()
-                    .body(Map.of("error", "Prompt is required"));
+                    .body(Map.of("error", "Type is required"));
         }
 
-        logger.info("Received AI request with prompt: {}", prompt);
+        if (text == null || text.isBlank()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", "Text is required"));
+        }
 
-        String response = aiService.getAIResponse(prompt, origin);
+        logger.info("AI Request -> Type: {}", type);
 
-        Map<String, String> result = new HashMap<>();
-        result.put("response", response);
+        String response = aiService.getAIResponse(text, type);
 
-        return ResponseEntity.ok(result);
+        return ResponseEntity.ok(
+                Map.of("response", response)
+        );
     }
 }
