@@ -23,21 +23,33 @@ public class AIService {
     private final RestTemplate restTemplate = new RestTemplate();
 
     private static final String API_URL =
-    "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent";
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent";
 
-    public String getAIResponse(String userMessage, String origin) {
+    public String getAIResponse(String text, String type) {
 
-        logger.info("Sending Gemini request: {}", userMessage);
+        logger.info("Sending {} request to Gemini", type);
+
+        String prompt = buildPrompt(type, text);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("x-goog-api-key", apiKey);
 
         Map<String, Object> requestBody = Map.of(
+
+                "systemInstruction", Map.of(
+                        "parts", List.of(
+                                Map.of(
+                                        "text",
+                                        "You are an AI assistant for a Notes application. Follow the user's request exactly. Return only the requested output without explanations."
+                                )
+                        )
+                ),
+
                 "contents", List.of(
                         Map.of(
                                 "parts", List.of(
-                                        Map.of("text", userMessage)
+                                        Map.of("text", prompt)
                                 )
                         )
                 )
@@ -61,7 +73,7 @@ public class AIService {
                     (List<Map<String, Object>>) body.get("candidates");
 
             if (candidates == null || candidates.isEmpty()) {
-                throw new AIServiceException("No candidates returned by Gemini.");
+                throw new AIServiceException("No candidates returned.");
             }
 
             Map<String, Object> content =
@@ -71,14 +83,10 @@ public class AIService {
                     (List<Map<String, Object>>) content.get("parts");
 
             if (parts == null || parts.isEmpty()) {
-                throw new AIServiceException("No text returned by Gemini.");
+                throw new AIServiceException("No text returned.");
             }
 
-            String aiResponse = parts.get(0).get("text").toString();
-
-            logger.info("Gemini response received successfully.");
-
-            return aiResponse;
+            return parts.get(0).get("text").toString().trim();
 
         } catch (HttpClientErrorException e) {
 
@@ -91,12 +99,60 @@ public class AIService {
 
         } catch (Exception e) {
 
-            logger.error("Unexpected error while contacting Gemini", e);
+            logger.error("Unexpected error", e);
 
             throw new AIServiceException(
                     "Unexpected error while contacting Gemini.",
                     e
             );
+        }
+    }
+
+    private String buildPrompt(String type, String text) {
+
+        switch (type.toUpperCase()) {
+
+            case "TITLE":
+                return """
+                        Generate a concise title for the following note.
+
+                        Rules:
+                        - Maximum 6 words
+                        - No quotation marks
+                        - No explanation
+                        - Return ONLY the title
+
+                        Note:
+                        """ + text;
+
+            case "SUMMARY":
+                return """
+                        Summarize the following note.
+
+                        Rules:
+                        - 3-5 sentences
+                        - Preserve key information
+                        - Do not repeat ideas
+                        - Return ONLY the summary
+
+                        Note:
+                        """ + text;
+
+            case "BULLETS":
+                return """
+                        Convert the following note into bullet points.
+
+                        Rules:
+                        - Use bullet points only
+                        - Keep important information
+                        - Do not add new facts
+                        - Return ONLY bullet points
+
+                        Note:
+                        """ + text;
+
+            default:
+                return text;
         }
     }
 }
