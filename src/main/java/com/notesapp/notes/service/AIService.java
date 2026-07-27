@@ -23,7 +23,7 @@ public class AIService {
     private final RestTemplate restTemplate = new RestTemplate();
 
     private static final String API_URL =
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent";
 
     public String getAIResponse(String userMessage, String origin) {
 
