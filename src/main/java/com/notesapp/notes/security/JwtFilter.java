@@ -29,7 +29,7 @@ import java.io.IOException;
 
                 String path = request.getRequestURI();
 
-                // ✅ SKIP JWT auth for public endpoints including /api/ai
+
                 if (path.startsWith("/api/auth") || path.startsWith("/api/ai")) {
                     filterChain.doFilter(request, response);
                     return;

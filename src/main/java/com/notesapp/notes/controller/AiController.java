@@ -1,5 +1,6 @@
 package com.notesapp.notes.controller;
 
+import com.notesapp.notes.dto.AIRequest;
 import com.notesapp.notes.service.AIService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,10 +22,10 @@ public class AiController {
     }
 
     @PostMapping
-    public ResponseEntity<Map<String, String>> getAIResponse(
-            @RequestBody Map<String, String> request,
-            @RequestHeader(value = "Origin", required = false) String origin
+    public ResponseEntity<String> getAIResponse(
+            @RequestBody AIRequest aiRequest
     ) {
+<<<<<<< HEAD
 
         String type = request.get("type");
         String text = request.get("text");
@@ -46,5 +47,12 @@ public class AiController {
         return ResponseEntity.ok(
                 Map.of("response", response)
         );
+=======
+
+
+        String response = aiService.getAIResponse(aiRequest);
+    return  ResponseEntity.ok(response);
+
+>>>>>>> c961989 (latest ai service fixed)
     }
 }
