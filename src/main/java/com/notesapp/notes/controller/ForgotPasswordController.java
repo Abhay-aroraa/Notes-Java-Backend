@@ -37,26 +37,37 @@ public class ForgotPasswordController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+
     @PostMapping("/send-otp")
     public ResponseEntity<String> sendOtp(@RequestParam String email) {
+
         try {
-            logger.info("Request to send OTP for email: {}", email);
+            email = email.trim();
+
             Optional<User> user = userRepo.findByEmail(email);
 
             if (user.isEmpty()) {
-                logger.warn("User not found for email: {}", email);
-                return ResponseEntity.badRequest().body("User not found");
+                return ResponseEntity.badRequest()
+                        .body("User not found");
             }
 
             String otp = otpService.generateOtp(email);
+
             emailService.sendOtpEmail(email, otp);
-            logger.info("OTP sent successfully to email: {}", email);
+
+            logger.info("OTP email accepted by Brevo");
+
             return ResponseEntity.ok("OTP sent successfully");
+
         } catch (Exception ex) {
-            logger.error("Error sending OTP to email: {}", email, ex);
-            return ResponseEntity.internalServerError().body("Failed to send OTP");
+
+            logger.error("Error sending OTP email", ex);
+
+            return ResponseEntity.internalServerError()
+                    .body("Failed to send OTP");
         }
     }
+
 
     @PostMapping("/reset-password")
     public ResponseEntity<String> resetPassword(
